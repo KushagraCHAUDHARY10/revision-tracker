@@ -28,7 +28,27 @@ def schedule(problem):
     days = INTERVALS[stage]
     problem["next_review"] = str(date.today() + timedelta(days = days))
 
+
+def get_due(problems):
+    due = []
+    today = date.today()
+    for p in problems:
+        review_date = date.fromisoformat(p["next_review"])
+        if review_date <= today:
+            due.append(p)
+    return due
+
+def mark_reviewed(problems, name, success):
+    for p in problems:
+        if p["name"] == name:
+            if success:
+                p["stage"] += 1
+            else:
+                p["stage"] = 0
+            schedule(p)
+            return True
+    return False
+
 problems = load_problems()
-add_problem(problems, "Two Sum", "hashmap", "Easy")
+mark_reviewed(problems, 'Two Sum', True)
 save_problems(problems)
-list_problems(problems)

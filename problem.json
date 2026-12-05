@@ -3,7 +3,7 @@
     "name": "Two Sum",
     "pattern": "hashmap",
     "difficulty": "Easy",
-    "stage": 0,
-    "next_review": ""
+    "stage": 1,
+    "next_review": "2026-12-08"
   }
 ]
