@@ -39,7 +39,7 @@ def get_due(problems):
 
 def mark_reviewed(problems, name, success):
     for p in problems:
-        if p["name"] == name:
+        if p["name"].lower() == name.lower():
             if success:
                 p["stage"] += 1
             else:
@@ -48,19 +48,40 @@ def mark_reviewed(problems, name, success):
             return True
     return False
 
+def problem_exist(problems, name):
+    for problem in problems:
+        if problem['name'].lower() == name.lower():
+            return True
+    return False
+
+def stats(problems):
+    counts = {}
+    for problem in problems:
+        pattern = problem['pattern']
+        counts[pattern] = counts.get(pattern, 0) + 1
+    for pattern, count in counts.items():
+        print(pattern, count)
+
 problems = load_problems()
 
 def main():
     while True:
         print("Choose from the following: ")
-        print("1.Add Problem 2.Due Today 3.Mark Review 4.List All 5.Quit")
+        print("1.Add Problem 2.Due Today 3.Mark Review 4.List All 5.Stats 6.Quit")
         choice = input('Choose: ')
         if choice == '1':
-            name = input('Problem Name: ')
+            name = input('Problem Name: ').strip()
+            if name == '':
+                print("Enter a name!")
+                continue
+            if problem_exist(problems, name):
+                print("Problem already exist")
+                continue
             pattern = input('Pattern: ')
             difficulty = input('Difficulty: ')
             add_problem(problems, name, pattern, difficulty)
             save_problems(problems)
+            print('Added', name)
         elif choice == '2':
             due = get_due(problems)
             if len(due) == 0:
@@ -69,19 +90,26 @@ def main():
                 for problem in due:
                     print(problem['name'], '|', problem['pattern'], '|', problem['difficulty'])
         elif choice == '3':
-            name = input('Name of the problem: ')
-            answer = input('Mark for review(y/n): ')
-            if answer == 'y':
-                success = True
-                mark_reviewed(problems, name, success)
-                if not mark_reviewed:
-                    print("Problem not found")
+            name = input('Name of the problem: ').strip()
+            answer = input('Solved it again?(y/n): ').lower()
+            if answer!='y' and answer!='n':
+                print("Type y or n")
+                continue
+            found = mark_reviewed(problems, name, answer=='y')
+            if found:
+                save_problems(problems)
+                print("Updated", name)
+            else:
+                print("Problem not found")
         elif choice == '4':
             list_problems(problems)
         elif choice == '5':
-            break
+            stats(problems)
+        elif choice == '6':
+            break        
         else:
-            break
+            print("Invalid Choice!")
+            continue
 
 if __name__ == '__main__':
     main()
