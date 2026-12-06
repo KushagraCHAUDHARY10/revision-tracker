@@ -28,7 +28,6 @@ def schedule(problem):
     days = INTERVALS[stage]
     problem["next_review"] = str(date.today() + timedelta(days = days))
 
-
 def get_due(problems):
     due = []
     today = date.today()
@@ -50,5 +49,39 @@ def mark_reviewed(problems, name, success):
     return False
 
 problems = load_problems()
-mark_reviewed(problems, 'Two Sum', True)
-save_problems(problems)
+
+def main():
+    while True:
+        print("Choose from the following: ")
+        print("1.Add Problem 2.Due Today 3.Mark Review 4.List All 5.Quit")
+        choice = input('Choose: ')
+        if choice == '1':
+            name = input('Problem Name: ')
+            pattern = input('Pattern: ')
+            difficulty = input('Difficulty: ')
+            add_problem(problems, name, pattern, difficulty)
+            save_problems(problems)
+        elif choice == '2':
+            due = get_due(problems)
+            if len(due) == 0:
+                print("Nothing is due.")
+            else:
+                for problem in due:
+                    print(problem['name'], '|', problem['pattern'], '|', problem['difficulty'])
+        elif choice == '3':
+            name = input('Name of the problem: ')
+            answer = input('Mark for review(y/n): ')
+            if answer == 'y':
+                success = True
+                mark_reviewed(problems, name, success)
+                if not mark_reviewed:
+                    print("Problem not found")
+        elif choice == '4':
+            list_problems(problems)
+        elif choice == '5':
+            break
+        else:
+            break
+
+if __name__ == '__main__':
+    main()
